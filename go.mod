@@ -12,7 +12,7 @@ require (
 	go.podman.io/buildah v1.46.0
 	go.podman.io/common v0.70.0
 	go.podman.io/image/v5 v5.42.1
-	go.podman.io/podman/v6 v6.2.0
+	go.podman.io/podman/v6 v6.2.1
 	go.uber.org/zap v1.28.0
 	golang.org/x/sync v0.25.0
 	golang.org/x/text v0.44.0
