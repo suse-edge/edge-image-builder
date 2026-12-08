@@ -1,5 +1,23 @@
 # Edge Image Builder Releases
 
+# v1.3.5
+
+## General
+
+* EIB container image is now based on openSUSE Leap 16.0 (upgraded from 15.6)
+* Added documentation for building images behind a proxy or with custom certificates
+* Dependency upgrades
+  * go.mod is now using Go 1.27 (upgraded from 1.24)
+  * Package resolution is now using Podman v6.2.1 (upgraded from v4.9.5)
+  * Embedded registry is now utilizing Hauler v2.1.2 (upgraded from v1.4.1)
+
+## Bug Fixes
+
+* [#926](https://github.com/suse-edge/edge-image-builder/issues/926) - EIB should not try to pull "rke2-images-traefik" tarball at build time for RKE2 1.36+
+* [#849](https://github.com/suse-edge/edge-image-builder/issues/849) - enableExtras broken for SL Micro 6.2
+* [#937](https://github.com/suse-edge/edge-image-builder/issues/937) - Custom /etc/hosts file without a trailing newline breaks the apiHost entry added during combustion
+* [#935](https://github.com/suse-edge/edge-image-builder/pull/935) - NTP configuration is ignored when no timezone is set
+
 # v1.3.4
 
 ## Bug Fixes

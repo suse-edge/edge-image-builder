@@ -61,12 +61,14 @@ EOF
 systemctl enable kubernetes-resources-install.service
 {{- end }}
 
-{{- if and .apiVIP4 .apiHost }}
+{{- if and .apiHost (or .apiVIP4 .apiVIP6) }}
+[ -z "$(tail -c1 /etc/hosts)" ] || echo >> /etc/hosts
+{{- if .apiVIP4 }}
 echo "{{ .apiVIP4 }} {{ .apiHost }}" >> /etc/hosts
 {{- end }}
-
-{{- if and .apiVIP6 .apiHost }}
+{{- if .apiVIP6 }}
 echo "{{ .apiVIP6 }} {{ .apiHost }}" >> /etc/hosts
+{{- end }}
 {{- end }}
 
 mkdir -p /etc/rancher/rke2/
