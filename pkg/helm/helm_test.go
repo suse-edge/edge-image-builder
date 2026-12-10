@@ -2,6 +2,8 @@ package helm
 
 import (
 	"bytes"
+	"os"
+	"path/filepath"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -657,4 +659,75 @@ metadata:
 			},
 		},
 	}, resources[1])
+}
+
+func TestFindChartArchive(t *testing.T) {
+	const (
+		chartArchive    = "chart-1.0.0.tgz"
+		ociChartArchive = "chart:1.0.0@sha256-1234abcd.tgz"
+	)
+
+	tests := map[string]struct {
+		files         []string
+		dirs          []string
+		expectedFile  string
+		expectedError string
+	}{
+		"Archive named <chart>-<version>.tgz": {
+			files:        []string{chartArchive},
+			expectedFile: chartArchive,
+		},
+		"Archive named after a digest-pinned OCI reference in the repository index": {
+			files:        []string{ociChartArchive},
+			expectedFile: ociChartArchive,
+		},
+		"Non-archive files and directories are ignored": {
+			files:        []string{chartArchive, chartArchive + ".prov", "README.md"},
+			dirs:         []string{"subdir.tgz"},
+			expectedFile: chartArchive,
+		},
+		"No archive": {
+			files:         []string{"README.md"},
+			expectedError: "expected exactly one chart archive in",
+		},
+		"Multiple archives": {
+			files:         []string{chartArchive, "chart-2.0.0.tgz"},
+			expectedError: "expected exactly one chart archive in",
+		},
+	}
+
+	for name, test := range tests {
+		t.Run(name, func(t *testing.T) {
+			// Glob metacharacters in the path must not match the sibling directory.
+			chartDir := filepath.Join(t.TempDir(), "chart")
+			dir := filepath.Join(chartDir, "1.2.*")
+			require.NoError(t, os.MkdirAll(dir, 0o755))
+
+			siblingDir := filepath.Join(chartDir, "1.2.3")
+			require.NoError(t, os.MkdirAll(siblingDir, 0o755))
+			require.NoError(t, os.WriteFile(filepath.Join(siblingDir, "chart-1.2.3.tgz"), nil, 0o600))
+
+			for _, f := range test.files {
+				require.NoError(t, os.WriteFile(filepath.Join(dir, f), nil, 0o600))
+			}
+			for _, d := range test.dirs {
+				require.NoError(t, os.Mkdir(filepath.Join(dir, d), 0o755))
+			}
+
+			archive, err := findChartArchive(dir)
+
+			if test.expectedError != "" {
+				require.ErrorContains(t, err, test.expectedError)
+				assert.Empty(t, archive)
+			} else {
+				require.NoError(t, err)
+				assert.Equal(t, filepath.Join(dir, test.expectedFile), archive)
+			}
+		})
+	}
+}
+
+func TestFindChartArchive_MissingDirectory(t *testing.T) {
+	_, err := findChartArchive(filepath.Join(t.TempDir(), "missing"))
+	require.ErrorContains(t, err, "reading directory")
 }
