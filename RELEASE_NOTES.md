@@ -1,5 +1,11 @@
 # Edge Image Builder Releases
 
+# v1.3.6
+
+## Bug Fixes
+
+* [#942](https://github.com/suse-edge/edge-image-builder/issues/942) - Unable to locate Helm charts pulled from repositories referencing OCI artifacts
+
 # v1.3.5
 
 ## General

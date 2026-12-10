@@ -151,7 +151,8 @@ func (h *Helm) Pull(chart string, repo *image.HelmRepository, version, destDir s
 		}
 	}()
 
-	chartDir := filepath.Join(destDir, chart)
+	// A dedicated directory per repository, chart and version ensures a single archive in it.
+	chartDir := filepath.Join(destDir, repo.Name, chart, version)
 	if err = os.MkdirAll(chartDir, os.ModePerm); err != nil {
 		return "", fmt.Errorf("creating chart dir %q: %w", chartDir, err)
 	}
@@ -166,17 +167,34 @@ func (h *Helm) Pull(chart string, repo *image.HelmRepository, version, destDir s
 		return "", fmt.Errorf("executing command: %w", err)
 	}
 
-	chartPathPattern := fmt.Sprintf("%s/%s-*.tgz", chartDir, chart)
-
-	matches, err := filepath.Glob(chartPathPattern)
+	chartPath, err := findChartArchive(chartDir)
 	if err != nil {
-		return "", fmt.Errorf("looking for chart with pattern %s: %w", chartPathPattern, err)
-	} else if len(matches) != 1 {
-		return "", fmt.Errorf("unable to locate downloaded chart: %s", chart)
+		return "", fmt.Errorf("unable to locate downloaded chart %s: %w", chart, err)
 	}
 
-	chartPath := matches[0]
 	return chartPath, nil
+}
+
+// findChartArchive returns the path to the single chart archive in the given directory.
+// The archive name is not fixed, so it is matched by extension only.
+func findChartArchive(dir string) (string, error) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return "", fmt.Errorf("reading directory: %w", err)
+	}
+
+	var archives []string
+	for _, entry := range entries {
+		if !entry.IsDir() && strings.HasSuffix(entry.Name(), ".tgz") {
+			archives = append(archives, filepath.Join(dir, entry.Name()))
+		}
+	}
+
+	if len(archives) != 1 {
+		return "", fmt.Errorf("expected exactly one chart archive in %q, found %d", dir, len(archives))
+	}
+
+	return archives[0], nil
 }
 
 func pullCommand(chart string, repo *image.HelmRepository, version, destDir, certsDir string, output io.Writer) *exec.Cmd {
