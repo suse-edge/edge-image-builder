@@ -151,7 +151,8 @@ func (h *Helm) Pull(chart string, repo *image.HelmRepository, version, destDir s
 		}
 	}()
 
-	chartDir := filepath.Join(destDir, chart)
+	// A dedicated directory per repository, chart and version ensures a single archive in it.
+	chartDir := filepath.Join(destDir, repo.Name, chart, version)
 	if err = os.MkdirAll(chartDir, os.ModePerm); err != nil {
 		return "", fmt.Errorf("creating chart dir %q: %w", chartDir, err)
 	}
