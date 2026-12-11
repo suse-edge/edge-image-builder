@@ -155,6 +155,12 @@ rm -rf /etc/rancher
 rm -rf /var/lib/rancher
 rm -f /etc/elemental/state.yaml
 
+# Update registration setup if new one was provided as part of the reset
+resetReg="/var/lib/elemental/.unmanaged_reset_registration"
+if [ -f "\${resetReg}" ]; then
+  mv "\${resetReg}" /etc/elemental/config.yaml
+fi
+
 # Re-register the node via Elemental using the original Elemental config
 # by restarting the Elemental registration service via systemd
 systemctl restart elemental-register-systemd.service
