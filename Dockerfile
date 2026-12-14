@@ -18,7 +18,7 @@ RUN --mount=type=cache,id=gomod,target=/go/pkg/mod \
     go build ./cmd/eib
 
 # ----- Deliverable Image -----
-FROM opensuse/leap:16.0
+FROM opensuse/leap:16.1
 
 # Dependency uses by line
 # 1. ISO image building
